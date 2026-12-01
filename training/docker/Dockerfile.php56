@@ -1,0 +1,9 @@
+FROM php:5.6-apache
+
+# Legacy extensions required by MedCare CRM v5.7.2-legacy
+RUN docker-php-ext-install mysql pdo pdo_mysql
+
+# Serve from /var/www/html/public
+RUN sed -i 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf
+
+WORKDIR /var/www/html

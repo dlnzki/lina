@@ -1,0 +1,6 @@
+[15-Oct-2026 16:40:01 Asia/Singapore] PHP Deprecated:  mysql_connect(): The mysql extension is deprecated and will be removed in the future: use mysqli or PDO instead in /var/www/html/config/db.php on line 18
+[15-Oct-2026 16:41:12 Asia/Singapore] PHP Notice:  Undefined index: q in /var/www/html/public/patients.php on line 28
+[15-Oct-2026 16:41:12 Asia/Singapore] PHP Notice:  Undefined index: status in /var/www/html/public/patients.php on line 29
+[16-Oct-2026 09:05:33 Asia/Singapore] PHP Fatal error:  Uncaught Error: Call to undefined function mysql_connect() in /var/www/html/config/db.php:18 (Observed during PHP 8.3 smoke test)
+[16-Oct-2026 09:06:04 Asia/Singapore] PHP Fatal error:  Uncaught Error: Call to undefined function each() in /var/www/html/public/reports.php:50 (Observed during PHP 8.3 smoke test)
+[16-Oct-2026 09:06:18 Asia/Singapore] PHP Fatal error:  Uncaught Error: Call to undefined function create_function() in /var/www/html/public/reports.php:75 (Observed during PHP 8.3 smoke test)

@@ -1,0 +1,5 @@
+[2026-10-10 10:05:12] [INFO] Payment recorded {"invoice_id":1,"amount":56.68,"method":"card","card_input":"TEST-4111-XXXX-XXXX-4242"}
+[2026-10-10 11:15:44] [INFO] Payment recorded {"invoice_id":2,"amount":15,"method":"cash","card_input":""}
+[2026-10-12 09:20:03] [INFO] Patient created {"patient_id":3,"payload":{"mrn":"MRN-1003","first_name":"Raymond","last_name":"Koh","national_id":"S7000003C","phone":"+65-8000-0103"}}
+[2026-10-14 14:12:19] [WARN] Search query returned 2 rows for tenant_id=1 keyword="Chua" (expected 1; tenant_id=2 row leaked)
+[2026-10-15 16:40:01] [ERROR] [DB ERROR] Deadlock found when trying to get lock; try restarting transaction | SQL: UPDATE invoices SET amount_paid = 32.7, status = 'paid', paid_at = NOW() WHERE id = 2 AND tenant_id = 1

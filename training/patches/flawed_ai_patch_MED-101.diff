@@ -1,0 +1,39 @@
+--- a/classes/PatientManager.php
++++ b/classes/PatientManager.php
+@@ -22,19 +22,20 @@ class PatientManager {
+     function searchPatients($keyword = '', $status = '') {
+-        $sql = "SELECT id, tenant_id, mrn, first_name, last_name, dob, gender, phone, email, insurance_provider, status "
+-             . "FROM patients WHERE tenant_id = " . $this->tenant_id;
++        // AI-generated patch for MED-101 (DELIBERATELY FLAWED FOR MODULE 10 REVIEW EXERCISE)
++        $sql = "SELECT id, clinic_id, mrn, first_name, last_name, dob, gender, phone, email, insurance_provider, status "
++             . "FROM patients WHERE 1=1";
+ 
+         if ($keyword != '') {
+-            $safe = db_escape($keyword);
+-            // INTENTIONAL BUG: Missing parentheses around OR conditions -> cross-tenant leak!
+-            $sql .= " AND first_name LIKE '%" . $safe . "%' OR last_name LIKE '%" . $safe . "%' OR mrn = '" . $safe . "'";
++            $sql .= " AND (first_name LIKE '%$keyword%' OR last_name LIKE '%$keyword%' OR mrn = '$keyword')";
+         }
+ 
+-        if ($status != '' && $status != 0) {
+-            $sql .= " AND status = '" . db_escape($status) . "'";
++        if ($status != '') {
++            $sql .= " AND status = '$status'";
+         }
+ 
+-        $sql .= " ORDER BY last_name ASC, first_name ASC";
++        $sql .= " ORDER BY created_at DESC";
+ 
+         // Dynamic property (deprecated in PHP 8.2)
+         $this->last_query = $sql;
+@@ -43,10 +44,8 @@ class PatientManager {
+         $rows = db_fetch_all($result);
+ 
+-        // Legacy each() usage (deprecated PHP 7.2, removed PHP 8.0)
+         $formatted = array();
+-        reset($rows);
+-        while (list($idx, $patient) = each($rows)) {
++        foreach ($rows as $patient) {
+             $patient['full_name'] = $patient['first_name'] . ' ' . $patient['last_name'];
+             $formatted[] = $patient;
+         }
