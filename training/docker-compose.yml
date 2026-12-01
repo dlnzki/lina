@@ -1,19 +1,5 @@
-version: "3.8"
-
 services:
-  mysql57:
-    image: mysql:5.7
-    container_name: medcare_mysql57
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: medcare_crm
-    ports:
-      - "3307:3306"
-    volumes:
-      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
-      - ./database/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
-    command: --sql-mode="NO_ENGINE_SUBSTITUTION"
-
+  # Legacy app (PHP 5.6) -> legacy database (DB_NAME from .env)
   php56-legacy:
     build:
       context: .
@@ -21,16 +7,12 @@ services:
     container_name: medcare_php56
     ports:
       - "8056:80"
-    environment:
-      DB_HOST: mysql57
-      DB_USER: root
-      DB_PASS: root
-      DB_NAME: medcare_crm
+    env_file:
+      - .env
     volumes:
       - .:/var/www/html
-    depends_on:
-      - mysql57
 
+  # Target app (PHP 8.3) -> migrated database (DB_NAME_MIGRATED from .env)
   php83-target:
     build:
       context: .
@@ -38,12 +20,9 @@ services:
     container_name: medcare_php83
     ports:
       - "8083:80"
+    env_file:
+      - .env
     environment:
-      DB_HOST: mysql57
-      DB_USER: root
-      DB_PASS: root
-      DB_NAME: medcare_crm
+      DB_NAME: ${DB_NAME_MIGRATED}
     volumes:
       - .:/var/www/html
-    depends_on:
-      - mysql57
