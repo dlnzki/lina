@@ -20,15 +20,27 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && $_POST['action'] == 'schedule') {
     $complaint   = db_escape(sanitize_input($_POST['chief_complaint']));
     $fee         = (float)$_POST['consultation_fee'];
 
-    // Note: Missing check that $patient_id and $doctor_id belong to $tenant_id!
-    $sql = "INSERT INTO appointments "
-         . "(tenant_id, patient_id, doctor_id, appointment_date, visit_type, status, chief_complaint, consultation_fee) "
-         . "VALUES ($tenant_id, $patient_id, $doctor_id, '$appt_date', '$visit_type', 'scheduled', '$complaint', $fee)";
+    // MED-102 FIX: Verify that $patient_id and $doctor_id belong to $tenant_id before inserting.
+    // Both IDs are already (int)-cast, and $tenant_id comes from the session, so these queries are injection-safe.
+    $patient_ok = db_fetch_all(db_query(
+        "SELECT id FROM patients WHERE id = $patient_id AND tenant_id = $tenant_id LIMIT 1"
+    ));
+    $doctor_ok = db_fetch_all(db_query(
+        "SELECT id FROM users WHERE id = $doctor_id AND tenant_id = $tenant_id LIMIT 1"
+    ));
 
-    if (db_query($sql)) {
-        $notice = 'Appointment scheduled.';
-    } else {
+    if (count($patient_ok) == 0 || count($doctor_ok) == 0) {
         $notice = 'Could not schedule appointment.';
+    } else {
+        $sql = "INSERT INTO appointments "
+             . "(tenant_id, patient_id, doctor_id, appointment_date, visit_type, status, chief_complaint, consultation_fee) "
+             . "VALUES ($tenant_id, $patient_id, $doctor_id, '$appt_date', '$visit_type', 'scheduled', '$complaint', $fee)";
+
+        if (db_query($sql)) {
+            $notice = 'Appointment scheduled.';
+        } else {
+            $notice = 'Could not schedule appointment.';
+        }
     }
 }
 
